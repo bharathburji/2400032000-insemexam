@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Attendance Tracker - Demo</title>
+    <!-- Using React + ReactDOM + Babel from CDNs for quick demo -->
+    <script crossorigin src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 20px; }
+      .card { max-width: 480px; margin: 0 auto; border: 1px solid #ddd; padding: 16px; border-radius: 8px; }
+      h1 { font-size: 20px; margin: 0 0 12px 0; }
+      ul { list-style: none; padding: 0; margin: 0 0 12px 0; }
+      li { display: flex; align-items: center; padding: 6px 0; }
+      label { margin-left: 8px; }
+      .count { font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState } = React;
+
+      function AttendanceTracker({ students }) {
+        // store an object mapping student id -> boolean present
+        const [presentMap, setPresentMap] = useState(() => {
+          const initial = {};
+          students.forEach(s => (initial[s.id] = false));
+          return initial;
+        });
+
+        const presentCount = Object.values(presentMap).filter(Boolean).length;
+
+        function toggle(id) {
+          setPresentMap(prev => ({ ...prev, [id]: !prev[id] }));
+        }
+
+        return (
+          <div className="card">
+            <h1>Attendance</h1>
+            <ul>
+              {students.map(s => (
+                <li key={s.id}>
+                  <input
+                    type="checkbox"
+                    id={`chk-${s.id}`}
+                    checked={!!presentMap[s.id]}
+                    onChange={() => toggle(s.id)}
+                  />
+                  <label htmlFor={`chk-${s.id}`}>{s.name}</label>
+                </li>
+              ))}
+            </ul>
+            <div>Total present: <span className="count">{presentCount}</span></div>
+          </div>
+        );
+      }
+
+      const students = [
+        { id: 1, name: 'Aisha' },
+        { id: 2, name: 'Bharath' },
+        { id: 3, name: 'Carlos' },
+        { id: 4, name: 'Diana' }
+      ];
+
+      ReactDOM.render(<AttendanceTracker students={students} />, document.getElementById('root'));
+    </script>
+  </body>
+</html>
